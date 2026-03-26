@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+/* Ghost window base */
+.ghost-window {
+  background: rgba(10, 10, 16, 0.90);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.05) inset;
+}
+
+/* Draggable titlebar area */
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Message bubbles */
+.msg-user {
+  background: rgba(124, 106, 255, 0.18);
+  border: 1px solid rgba(124, 106, 255, 0.25);
+  border-radius: 10px 10px 2px 10px;
+}
+
+.msg-assistant {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px 10px 10px 2px;
+}
+
+/* Textarea */
+textarea {
+  user-select: text;
+  -webkit-app-region: no-drag;
+}
+
+/* Markdown styles */
+.prose-ghost p { margin-bottom: 0.4em; }
+.prose-ghost p:last-child { margin-bottom: 0; }
+.prose-ghost code {
+  background: rgba(255,255,255,0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.82em;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+.prose-ghost pre {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+.prose-ghost pre code {
+  background: none;
+  padding: 0;
+}
+.prose-ghost ul, .prose-ghost ol {
+  padding-left: 1.2em;
+  margin: 4px 0;
+}
+.prose-ghost li { margin-bottom: 2px; }
+.prose-ghost strong { color: rgba(255,255,255,0.95); }
+
+/* Pulse animation for loading */
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+.dot-1 { animation: pulse-dot 1.2s infinite 0s; }
+.dot-2 { animation: pulse-dot 1.2s infinite 0.2s; }
+.dot-3 { animation: pulse-dot 1.2s infinite 0.4s; }
