@@ -1,20 +1,23 @@
 use tauri::Manager;
 
+/// Makes the window invisible to screen capture and screen sharing on macOS.
+/// NSWindowSharingNone = 0 via AppKit.
 #[cfg(target_os = "macos")]
 fn make_window_private(window: &tauri::WebviewWindow) {
-    use objc::runtime::Object;
-    use objc::*;
+    use std::ffi::c_void;
 
-    if let Ok(ns_window) = window.ns_window() {
+    if let Ok(raw_ptr) = window.ns_window() {
         unsafe {
-            // NSWindowSharingNone = 0 — invisible to screen capture & screen sharing
-            let _: () = msg_send![ns_window as *mut Object, setSharingType: 0u8];
+            // Use objc2 runtime to call setSharingType:0 (NSWindowSharingNone)
+            use objc2::runtime::{AnyObject, Sel};
+            use objc2::msg_send;
 
-            // Transparent titlebar + full size content view
-            let style_mask: u64 = msg_send![ns_window as *mut Object, styleMask];
-            let _: () = msg_send![ns_window as *mut Object, setStyleMask: style_mask | (1u64 << 15)];
-            let _: () = msg_send![ns_window as *mut Object, setTitlebarAppearsTransparent: true];
-            let _: () = msg_send![ns_window as *mut Object, setMovableByWindowBackground: true];
+            let ns_window = raw_ptr as *mut AnyObject;
+            if !ns_window.is_null() {
+                let _: () = msg_send![&*ns_window, setSharingType: 0usize];
+                let _: () = msg_send![&*ns_window, setTitlebarAppearsTransparent: true];
+                let _: () = msg_send![&*ns_window, setMovableByWindowBackground: true];
+            }
         }
     }
 }
@@ -28,7 +31,7 @@ async fn ask_claude(api_key: String, prompt: String, system: String) -> Result<S
         "max_tokens": 1024,
         "system": system,
         "messages": [
-            {"role": "user", "content": prompt}
+            { "role": "user", "content": prompt }
         ]
     });
 
@@ -44,9 +47,18 @@ async fn ask_claude(api_key: String, prompt: String, system: String) -> Result<S
 
     let json: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
 
+    if let Some(err) = json.get("error") {
+        return Err(format!(
+            "API error: {}",
+            err.get("message")
+                .and_then(|m| m.as_str())
+                .unwrap_or("Unknown")
+        ));
+    }
+
     let text = json["content"][0]["text"]
         .as_str()
-        .unwrap_or("Error getting response")
+        .unwrap_or("No response")
         .to_string();
 
     Ok(text)
@@ -60,9 +72,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![ask_claude])
         .setup(|app| {
             let window = app.get_webview_window("main").unwrap();
-
-            window.set_decorations(false).unwrap();
-            window.set_always_on_top(true).unwrap();
+            window.set_decorations(false)?;
+            window.set_always_on_top(true)?;
 
             #[cfg(target_os = "macos")]
             make_window_private(&window);
